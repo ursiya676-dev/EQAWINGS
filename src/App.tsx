@@ -1,0 +1,99 @@
+import React from 'react';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ThemeProvider } from './context/ThemeContext';
+import { AuthProvider } from './context/AuthContext';
+import { PublicSite } from './pages/public/PublicSite';
+import { AdminRouteGuard } from './components/admin/AdminRouteGuard';
+import { RoleGuard } from './components/admin/RoleGuard';
+import { AdminLayout } from './components/admin/AdminLayout';
+import { AdminLoginPage } from './pages/admin/AdminLoginPage';
+import { ResetPasswordPage } from './pages/admin/ResetPasswordPage';
+import { DashboardOverviewPage } from './pages/admin/DashboardOverviewPage';
+import { CustomersPage } from './pages/admin/CustomersPage';
+import { LeadsPage } from './pages/admin/LeadsPage';
+import { ProjectsPage } from './pages/admin/ProjectsPage';
+import { FinancePage } from './pages/admin/FinancePage';
+import { TeamPage } from './pages/admin/TeamPage';
+import { ContentCmsPage } from './pages/admin/ContentCmsPage';
+import { SettingsPage } from './pages/admin/SettingsPage';
+
+const useHashFallback =
+  typeof window !== 'undefined' &&
+  (window.location.protocol === 'file:' ||
+    window.location.protocol === 'about:' ||
+    window.location.protocol === 'blob:' ||
+    window.location.pathname.endsWith('.html'));
+
+const AppRouter: React.FC<{ children: React.ReactNode }> = ({ children }) =>
+  useHashFallback ? <HashRouter>{children}</HashRouter> : <BrowserRouter>{children}</BrowserRouter>;
+
+export const App: React.FC = () => {
+  return (
+    <ThemeProvider>
+      <AuthProvider>
+        <AppRouter>
+          <Routes>
+            {/* Preserved Public Eqawings Website Routes */}
+            <Route path="/" element={<PublicSite />} />
+            <Route path="/home" element={<PublicSite />} />
+            <Route path="/about" element={<PublicSite initialSection="about" />} />
+            <Route path="/services" element={<PublicSite initialSection="services" />} />
+            <Route path="/contact" element={<PublicSite initialSection="connect" />} />
+
+            {/* Admin Auth Routes (Invite-only; strictly NO public signup route) */}
+            <Route path="/admin/login" element={<AdminLoginPage />} />
+            <Route path="/admin/reset-password" element={<ResetPasswordPage />} />
+
+            {/* Protected Admin Dashboard Routes */}
+            <Route path="/admin" element={<AdminRouteGuard />}>
+              <Route element={<AdminLayout />}>
+                <Route index element={<Navigate to="/admin/dashboard" replace />} />
+                <Route path="dashboard" element={<DashboardOverviewPage />} />
+                <Route path="customers" element={<CustomersPage />} />
+                <Route path="leads" element={<LeadsPage />} />
+                <Route path="projects" element={<ProjectsPage />} />
+                <Route
+                  path="finance"
+                  element={
+                    <RoleGuard allowedRoles={['super_admin', 'manager']}>
+                      <FinancePage />
+                    </RoleGuard>
+                  }
+                />
+                <Route
+                  path="team"
+                  element={
+                    <RoleGuard allowedRoles={['super_admin']}>
+                      <TeamPage />
+                    </RoleGuard>
+                  }
+                />
+                <Route
+                  path="content"
+                  element={
+                    <RoleGuard allowedRoles={['super_admin', 'manager']}>
+                      <ContentCmsPage />
+                    </RoleGuard>
+                  }
+                />
+                <Route
+                  path="settings"
+                  element={
+                    <RoleGuard allowedRoles={['super_admin', 'manager']}>
+                      <SettingsPage />
+                    </RoleGuard>
+                  }
+                />
+              </Route>
+            </Route>
+
+            {/* Fallback */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </AppRouter>
+      </AuthProvider>
+    </ThemeProvider>
+  );
+};
+
+export default App;
