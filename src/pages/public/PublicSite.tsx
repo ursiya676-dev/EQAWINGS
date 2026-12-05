@@ -5,6 +5,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Check,
   CheckCircle2,
   ChevronRight,
   Clock,
@@ -24,6 +25,7 @@ import { ServiceModal } from '../../components/public/ServiceModal';
 import {
   DEFAULT_SITE_CONTENT,
   SERVICES as DEFAULT_SERVICES,
+  TRADING_COURSES,
 } from '../../data/services';
 import { LocalInquiry, ServiceCategory, ServiceItem } from '../../types';
 import { supabase } from '../../lib/supabase';
@@ -241,6 +243,13 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
     setGenNote('');
   };
 
+  const handleSelectCourse = (courseLabel: string) => {
+    setGenService(courseLabel);
+    setGenSubmitted(null);
+    const el = document.getElementById('connect');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
   const filteredServices =
     filter === 'all' ? services : services.filter((s) => s.category === filter);
 
@@ -288,8 +297,8 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
               <a href="#services" className="hover:text-white transition-colors">
                 Our Services
               </a>
-              <a href="#provide" className="hover:text-white transition-colors">
-                What We Provide
+              <a href="#pricing" className="hover:text-white transition-colors">
+                Trading Pricing
               </a>
               <a href="#connect" className="hover:text-white transition-colors">
                 Connect
@@ -335,11 +344,11 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
                 Our Services
               </a>
               <a
-                href="#provide"
+                href="#pricing"
                 onClick={() => setMobileMenuOpen(false)}
                 className="block px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10"
               >
-                What We Provide
+                Trading Pricing
               </a>
               <a
                 href="#connect"
@@ -635,6 +644,95 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
         </div>
       </section>
 
+      {/* Trading Courses & Pricing Section */}
+      <section id="pricing" className="py-16 sm:py-24 bg-navy-950 text-white border-b border-white/10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-10">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-300 mb-2.5">
+              Trading &amp; Financial Knowledge &bull; Courses &amp; Pricing
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-white">
+              Choose Your Trading Program
+            </h2>
+            <p className="mt-3 text-slate-300 text-sm sm:text-base">
+              Start with our Free Class or enroll in one of our 4 structured trading &amp; wealth-building programs. Click any plan to connect directly with our team.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {TRADING_COURSES.map((course) => {
+              const badgeStyle =
+                course.badgeTone === 'red'
+                  ? 'bg-red-600 text-white'
+                  : course.badgeTone === 'emerald'
+                  ? 'bg-emerald-500 text-navy-950'
+                  : 'bg-gold-400 text-navy-950';
+
+              return (
+                <div
+                  key={course.id}
+                  className={`relative rounded-2xl p-6 flex flex-col border transition-all ${
+                    course.featured
+                      ? 'bg-navy-900 border-gold-400 shadow-xl shadow-gold-500/10'
+                      : 'bg-white/5 border-white/10 hover:border-gold-400/50'
+                  }`}
+                >
+                  {course.badge && (
+                    <span
+                      className={`inline-flex self-start items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider mb-4 ${badgeStyle}`}
+                    >
+                      {course.badge}
+                    </span>
+                  )}
+
+                  <h3 className="text-xl font-bold text-white tracking-tight">{course.name}</h3>
+                  <p className="mt-1.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    {course.subtitle}
+                  </p>
+
+                  <div className="mt-5 pb-5 border-b border-white/10 flex items-baseline gap-3 flex-wrap">
+                    <span className="text-3xl font-extrabold text-gold-300">
+                      {course.priceLabel}
+                    </span>
+                    {course.originalPriceLabel && (
+                      <span className="text-base font-semibold text-slate-400 line-through decoration-red-500 decoration-2">
+                        {course.originalPriceLabel}
+                      </span>
+                    )}
+                  </div>
+
+                  <ul className="mt-5 space-y-2.5 flex-1">
+                    {course.highlights.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-200">
+                        <span className="mt-0.5 text-gold-400 shrink-0">
+                          <Check className="w-4 h-4" />
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleSelectCourse(`Trading — ${course.name} (${course.priceLabel})`)
+                    }
+                    className={`mt-6 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold transition-colors ${
+                      course.featured
+                        ? 'bg-gold-400 hover:bg-gold-300 text-navy-950'
+                        : 'bg-white/10 hover:bg-gold-400 text-white hover:text-navy-950 border border-white/15'
+                    }`}
+                  >
+                    <span>{course.ctaLabel}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* Direct Connect Section */}
       <section id="connect" className="py-16 sm:py-24 bg-ivory">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -700,11 +798,20 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
                           onChange={(e) => setGenService(e.target.value)}
                           className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-gold-400"
                         >
-                          {services.map((s) => (
-                            <option key={s.id} value={s.title}>
-                              {s.title}
-                            </option>
-                          ))}
+                          <optgroup label="Trading Courses & Pricing">
+                            {TRADING_COURSES.map((c) => (
+                              <option key={c.id} value={`Trading — ${c.name} (${c.priceLabel})`}>
+                                Trading — {c.name} ({c.priceLabel})
+                              </option>
+                            ))}
+                          </optgroup>
+                          <optgroup label="All Eqawings Services">
+                            {services.map((s) => (
+                              <option key={s.id} value={s.title}>
+                                {s.title}
+                              </option>
+                            ))}
+                          </optgroup>
                           <option value="Multiple Services / General Inquiry">
                             Multiple Services / General Inquiry
                           </option>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Check, CheckCircle2, PhoneCall, Send, X } from 'lucide-react';
-import { SERVICES } from '../../data/services';
+import { SERVICES, TRADING_COURSES } from '../../data/services';
 import { LocalInquiry, ServiceItem } from '../../types';
 
 interface ServiceModalProps {
@@ -22,6 +22,7 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
   onClose,
   onSubmitInquiry,
 }) => {
+  const [selectedCourse, setSelectedCourse] = useState<string>('');
   const [name, setName] = useState('');
   const [gmail, setGmail] = useState('');
   const [mobile, setMobile] = useState('');
@@ -30,10 +31,12 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
   const [submitted, setSubmitted] = useState<LocalInquiry | null>(null);
 
   const service: ServiceItem | undefined = SERVICES.find((s) => s.id === activeServiceId);
+  const isTrading = activeServiceId === 'trading';
 
   useEffect(() => {
     setErrors({});
     setSubmitted(null);
+    setSelectedCourse('');
   }, [activeServiceId]);
 
   useEffect(() => {
@@ -71,8 +74,10 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
+    const serviceLabel =
+      isTrading && selectedCourse ? `Trading — ${selectedCourse}` : service.title;
     const saved = onSubmitInquiry({
-      service: service.title,
+      service: serviceLabel,
       name,
       gmail,
       mobile,
@@ -97,7 +102,6 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
     >
       <div className="min-h-full flex items-center justify-center p-3 sm:p-6">
         <div className="animate-modal relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
-          {/* Top Switcher Bar */}
           <div className="bg-navy-950 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 border-b border-white/10">
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               {SERVICES.map((s) => {
@@ -128,9 +132,7 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
             </button>
           </div>
 
-          {/* Modal Body */}
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            {/* Left: Service Details */}
             <div className="lg:col-span-6 bg-ivory p-5 sm:p-7 border-b lg:border-b-0 lg:border-r border-slate-200">
               <div className="relative rounded-xl overflow-hidden aspect-[4/3] bg-navy-900 mb-5">
                 <img src={service.image} alt={service.title} className="w-full h-full object-cover" />
@@ -178,7 +180,6 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
               </div>
             </div>
 
-            {/* Right: Connect Form */}
             <div className="lg:col-span-6 p-5 sm:p-7 flex flex-col justify-center">
               {!submitted ? (
                 <div>
@@ -194,6 +195,27 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
                   </p>
 
                   <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
+                    {isTrading && (
+                      <div>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                          Select Trading Course
+                        </label>
+                        <select
+                          value={selectedCourse}
+                          onChange={(e) => setSelectedCourse(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-gold-400"
+                        >
+                          <option value="">General Trading Inquiry</option>
+                          {TRADING_COURSES.map((c) => (
+                            <option key={c.id} value={`${c.name} (${c.priceLabel})`}>
+                              {c.name} — {c.priceLabel}
+                              {c.originalPriceLabel ? ` (MRP ${c.originalPriceLabel})` : ''}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
                         Your Name <span className="text-rose-500">*</span>
