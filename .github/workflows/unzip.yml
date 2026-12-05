@@ -12,12 +12,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip and push project files
+      - name: Unzip Cloudflare platform and clean old files
         run: |
-          unzip -o "eqawings-complete-platform (1).zip"
-          rm -f "eqawings-complete-platform (1).zip"
+          unzip -o eqawings-cloudflare-ready*.zip
+          rm -f eqawings-cloudflare-ready*.zip src/pages/public/Publicsite.txt
           git config user.name "Eqawings Setup"
           git config user.email "actions@github.com"
           git add -A
-          git commit -m "Extract Eqawings complete platform"
+          git commit -m "Migrate Eqawings to Cloudflare Pages"
           git push
