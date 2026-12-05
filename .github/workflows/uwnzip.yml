@@ -1,0 +1,24 @@
+name: Unzip Project
+on:
+  push:
+    paths:
+      - '.github/workflows/unzip.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip Cloudflare platform and clean old files
+        run: |
+          unzip -o eqawings-cloudflare-ready*.zip
+          rm -f eqawings-cloudflare-ready*.zip src/pages/public/Publicsite.txt
+          git config user.name "Eqawings Setup"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Migrate Eqawings to Cloudflare Pages"
+          git push
+          
