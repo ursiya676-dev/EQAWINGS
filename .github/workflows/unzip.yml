@@ -12,14 +12,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip classic font and trading pricing update
+      - name: Unzip Trading Store and Payment Gateway update
         run: |
-          unzip -o eqawings-v2-classic-pricing*.zip
-          rm -f eqawings-v2-classic-pricing*.zip public/_redirects
+          unzip -o eqawings-v3-trading-store-payments*.zip
+          rm -f eqawings-v3-trading-store-payments*.zip public/_redirects
           git config user.name "Eqawings Setup"
           git config user.email "actions@github.com"
           git add -A
-          git commit -m "Update classic font and trading courses pricing"
+          git commit -m "Add Trading Storefront and Payment Gateway"
           git push
-          
           
