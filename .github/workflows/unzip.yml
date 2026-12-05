@@ -1,3 +1,25 @@
+name: Unzip Project
+on:
+  push:
+    paths:
+      - '.github/workflows/unzip.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip classic font and trading pricing update
+        run: |
           unzip -o eqawings-v2-classic-pricing*.zip
           rm -f eqawings-v2-classic-pricing*.zip public/_redirects
+          git config user.name "Eqawings Setup"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Update classic font and trading courses pricing"
+          git push
+          
           
