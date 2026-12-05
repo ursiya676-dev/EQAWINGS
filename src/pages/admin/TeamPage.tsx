@@ -63,7 +63,7 @@ export const TeamPage: React.FC = () => {
     setFeedback(null);
 
     try {
-      const resp = await fetch('/.netlify/functions/invite-user', {
+      const resp = await fetch('/api/invite-user', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -79,7 +79,7 @@ export const TeamPage: React.FC = () => {
       });
       const json = await resp.json();
       if (!resp.ok) {
-        setError(json.error || 'Invite failed. Check Netlify environment variables.');
+        setError(json.error || 'Invite failed. Check Cloudflare environment variables.');
       } else {
         setFeedback(`Invitation sent to ${email.trim()} (${role}).`);
         setFullName('');
@@ -88,7 +88,7 @@ export const TeamPage: React.FC = () => {
         fetchTeam();
       }
     } catch (err) {
-      setError('Server function unreachable. Ensure the app is deployed on Netlify with SUPABASE_SERVICE_ROLE_KEY set.');
+      setError('Server function unreachable. Ensure the app is deployed on Cloudflare Pages with SUPABASE_SERVICE_ROLE_KEY set.');
     } finally {
       setSubmitting(false);
     }
@@ -120,7 +120,7 @@ export const TeamPage: React.FC = () => {
         <div>
           <h2 className="text-base font-bold">Team &amp; Role-Based Access Control</h2>
           <p className="text-xs text-slate-500">
-            Super Admin only &bull; Invites run securely via Netlify Function
+            Super Admin only &bull; Invites run securely via Cloudflare Pages Function
           </p>
         </div>
         <button

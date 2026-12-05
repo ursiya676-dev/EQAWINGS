@@ -30,7 +30,7 @@ if (isSupabaseConfigured) {
   }
 } else if (rawUrl || rawAnonKey) {
   initError =
-    'Invalid VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY in Netlify (URL must start with https://).';
+    'Invalid VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY (URL must start with https://).';
 }
 
 export const supabase: SupabaseClient | null = client;
