@@ -5,7 +5,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  Check,
   CheckCircle2,
   ChevronRight,
   Clock,
@@ -243,11 +242,12 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
     setGenNote('');
   };
 
-  const handleSelectCourse = (courseLabel: string) => {
-    setGenService(courseLabel);
-    setGenSubmitted(null);
-    const el = document.getElementById('connect');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  const handleOpenService = (serviceId: string) => {
+    if (serviceId === 'trading') {
+      navigate('/trading');
+      return;
+    }
+    setActiveServiceId(serviceId);
   };
 
   const filteredServices =
@@ -297,7 +297,7 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
               <a href="#services" className="hover:text-white transition-colors">
                 Our Services
               </a>
-              <a href="#pricing" className="hover:text-white transition-colors">
+              <a href="/trading" className="hover:text-white transition-colors">
                 Trading Pricing
               </a>
               <a href="#connect" className="hover:text-white transition-colors">
@@ -344,7 +344,7 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
                 Our Services
               </a>
               <a
-                href="#pricing"
+                href="/trading"
                 onClick={() => setMobileMenuOpen(false)}
                 className="block px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10"
               >
@@ -414,7 +414,7 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => setActiveServiceId(s.id)}
+                  onClick={() => handleOpenService(s.id)}
                   className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 hover:border-gold-400/60 text-left transition-all group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -564,11 +564,11 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
                 key={service.id}
                 role="button"
                 tabIndex={0}
-                onClick={() => setActiveServiceId(service.id)}
+                onClick={() => handleOpenService(service.id)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    setActiveServiceId(service.id);
+                    handleOpenService(service.id);
                   }
                 }}
                 aria-label={`Open ${service.title} details and connect form`}
@@ -640,95 +640,6 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
                 </div>
               ))}
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Trading Courses & Pricing Section */}
-      <section id="pricing" className="py-16 sm:py-24 bg-navy-950 text-white border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-10">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-300 mb-2.5">
-              Trading &amp; Financial Knowledge &bull; Courses &amp; Pricing
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-white">
-              Choose Your Trading Program
-            </h2>
-            <p className="mt-3 text-slate-300 text-sm sm:text-base">
-              Start with our Free Class or enroll in one of our 4 structured trading &amp; wealth-building programs. Click any plan to connect directly with our team.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {TRADING_COURSES.map((course) => {
-              const badgeStyle =
-                course.badgeTone === 'red'
-                  ? 'bg-red-600 text-white'
-                  : course.badgeTone === 'emerald'
-                  ? 'bg-emerald-500 text-navy-950'
-                  : 'bg-gold-400 text-navy-950';
-
-              return (
-                <div
-                  key={course.id}
-                  className={`relative rounded-2xl p-6 flex flex-col border transition-all ${
-                    course.featured
-                      ? 'bg-navy-900 border-gold-400 shadow-xl shadow-gold-500/10'
-                      : 'bg-white/5 border-white/10 hover:border-gold-400/50'
-                  }`}
-                >
-                  {course.badge && (
-                    <span
-                      className={`inline-flex self-start items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider mb-4 ${badgeStyle}`}
-                    >
-                      {course.badge}
-                    </span>
-                  )}
-
-                  <h3 className="text-xl font-bold text-white tracking-tight">{course.name}</h3>
-                  <p className="mt-1.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    {course.subtitle}
-                  </p>
-
-                  <div className="mt-5 pb-5 border-b border-white/10 flex items-baseline gap-3 flex-wrap">
-                    <span className="text-3xl font-extrabold text-gold-300">
-                      {course.priceLabel}
-                    </span>
-                    {course.originalPriceLabel && (
-                      <span className="text-base font-semibold text-slate-400 line-through decoration-red-500 decoration-2">
-                        {course.originalPriceLabel}
-                      </span>
-                    )}
-                  </div>
-
-                  <ul className="mt-5 space-y-2.5 flex-1">
-                    {course.highlights.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-200">
-                        <span className="mt-0.5 text-gold-400 shrink-0">
-                          <Check className="w-4 h-4" />
-                        </span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleSelectCourse(`Trading — ${course.name} (${course.priceLabel})`)
-                    }
-                    className={`mt-6 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold transition-colors ${
-                      course.featured
-                        ? 'bg-gold-400 hover:bg-gold-300 text-navy-950'
-                        : 'bg-white/10 hover:bg-gold-400 text-white hover:text-navy-950 border border-white/15'
-                    }`}
-                  >
-                    <span>{course.ctaLabel}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-              );
-            })}
           </div>
         </div>
       </section>
@@ -949,7 +860,7 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
                   <li key={s.id}>
                     <button
                       type="button"
-                      onClick={() => setActiveServiceId(s.id)}
+                      onClick={() => handleOpenService(s.id)}
                       className="hover:text-white transition-colors"
                     >
                       {s.title}

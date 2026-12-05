@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, FileEdit, Globe, Layers, Loader2, Megaphone, Upload } from 'lucide-react';
+import { CheckCircle2, CreditCard, FileEdit, Globe, Layers, Loader2, Megaphone, Upload } from 'lucide-react';
 import { DEFAULT_SITE_CONTENT } from '../../data/services';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
@@ -17,7 +17,7 @@ interface DbService {
 
 export const ContentCmsPage: React.FC = () => {
   const { user } = useAuth();
-  const [section, setSection] = useState<'homepage' | 'services' | 'banners' | 'contact'>('homepage');
+  const [section, setSection] = useState<'homepage' | 'services' | 'banners' | 'contact' | 'payments'>('homepage');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
@@ -33,6 +33,12 @@ export const ContentCmsPage: React.FC = () => {
 
   const [bannerEnabled, setBannerEnabled] = useState(false);
   const [bannerText, setBannerText] = useState('');
+  const [razorpayKeyId, setRazorpayKeyId] = useState('');
+  const [upiId, setUpiId] = useState('');
+  const [linkEqafinity, setLinkEqafinity] = useState('');
+  const [linkEqafinityPro, setLinkEqafinityPro] = useState('');
+  const [linkScalping, setLinkScalping] = useState('');
+  const [linkInvestero, setLinkInvestero] = useState('');
 
   const [services, setServices] = useState<DbService[]>([]);
 
@@ -60,6 +66,14 @@ export const ContentCmsPage: React.FC = () => {
       } else if (row.section_key === 'announcement_banner') {
         setBannerEnabled(Boolean(c.enabled));
         if (typeof c.text === 'string') setBannerText(c.text);
+      } else if (row.section_key === 'payment_settings') {
+        if (typeof c.razorpayKeyId === 'string') setRazorpayKeyId(c.razorpayKeyId);
+        if (typeof c.upiId === 'string') setUpiId(c.upiId);
+        const links = (c.courseLinks || {}) as Record<string, string>;
+        if (typeof links['eqafinity'] === 'string') setLinkEqafinity(links['eqafinity']);
+        if (typeof links['eqafinity-pro'] === 'string') setLinkEqafinityPro(links['eqafinity-pro']);
+        if (typeof links['scalping-masterpro'] === 'string') setLinkScalping(links['scalping-masterpro']);
+        if (typeof links['investero'] === 'string') setLinkInvestero(links['investero']);
       }
     });
 
@@ -154,6 +168,7 @@ export const ContentCmsPage: React.FC = () => {
               ['services', `Services (${services.length})`, Layers],
               ['banners', 'Announcement Banner', Megaphone],
               ['contact', 'Contact & Footer', FileEdit],
+              ['payments', 'Payment Gateway', CreditCard],
             ] as const
           ).map(([key, label, Icon]) => (
             <button
@@ -413,6 +428,94 @@ export const ContentCmsPage: React.FC = () => {
             className="px-5 py-2.5 rounded-xl bg-navy-900 dark:bg-gold-400 text-white dark:text-navy-950 text-xs font-semibold"
           >
             {saving ? 'Publishing...' : 'Publish Contact & Footer'}
+          </button>
+        </form>
+      )}
+      {section === 'payments' && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            upsertContentBlock('payment_settings', 'Payment Gateway Settings', {
+              razorpayKeyId: razorpayKeyId.trim(),
+              upiId: upiId.trim(),
+              upiMerchantName: 'Eqawings',
+              courseLinks: {
+                eqafinity: linkEqafinity.trim(),
+                'eqafinity-pro': linkEqafinityPro.trim(),
+                'scalping-masterpro': linkScalping.trim(),
+                investero: linkInvestero.trim(),
+              },
+            });
+          }}
+          className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 space-y-4 max-w-3xl"
+        >
+          <h3 className="text-base font-bold">Trading Store Payment Gateway (Razorpay / Links / UPI)</h3>
+          <p className="text-xs text-slate-500">
+            Configure Razorpay Key ID (opens UPI/Card/NetBanking popup), direct Payment Links per course (Razorpay/Cashfree/Cosmofeed), or your UPI ID for instant payments.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                Razorpay Key ID (Optional)
+              </label>
+              <input
+                type="text"
+                value={razorpayKeyId}
+                onChange={(e) => setRazorpayKeyId(e.target.value)}
+                placeholder="rzp_live_xxxxxxxxxxxx"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                Direct UPI ID (Optional)
+              </label>
+              <input
+                type="text"
+                value={upiId}
+                onChange={(e) => setUpiId(e.target.value)}
+                placeholder="yourname@okaxis"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm"
+              />
+            </div>
+          </div>
+          <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-3">
+            <p className="text-xs font-bold uppercase text-slate-500">Direct Payment Links Per Course (Optional — overrides Razorpay popup)</p>
+            <input
+              type="url"
+              value={linkEqafinity}
+              onChange={(e) => setLinkEqafinity(e.target.value)}
+              placeholder="EQAFINITY (₹12,999) Payment Link — https://rzp.io/l/..."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm"
+            />
+            <input
+              type="url"
+              value={linkEqafinityPro}
+              onChange={(e) => setLinkEqafinityPro(e.target.value)}
+              placeholder="EQAFINITY PRO (₹18,999) Payment Link — https://rzp.io/l/..."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm"
+            />
+            <input
+              type="url"
+              value={linkScalping}
+              onChange={(e) => setLinkScalping(e.target.value)}
+              placeholder="SCALPING MASTERPRO (₹5,999) Payment Link — https://rzp.io/l/..."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm"
+            />
+            <input
+              type="url"
+              value={linkInvestero}
+              onChange={(e) => setLinkInvestero(e.target.value)}
+              placeholder="INVESTERO (₹5,999) Payment Link — https://rzp.io/l/..."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={saving}
+            className="px-5 py-2.5 rounded-xl bg-navy-900 dark:bg-gold-400 text-white dark:text-navy-950 text-xs font-semibold"
+          >
+            {saving ? 'Saving...' : 'Save Payment Gateway Settings'}
           </button>
         </form>
       )}

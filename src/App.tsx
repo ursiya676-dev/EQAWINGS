@@ -3,6 +3,7 @@ import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { PublicSite } from './pages/public/PublicSite';
+import { TradingStorePage } from './pages/public/TradingStorePage';
 import { AdminRouteGuard } from './components/admin/AdminRouteGuard';
 import { RoleGuard } from './components/admin/RoleGuard';
 import { AdminLayout } from './components/admin/AdminLayout';
@@ -33,14 +34,15 @@ export const App: React.FC = () => {
       <AuthProvider>
         <AppRouter>
           <Routes>
-            {/* Preserved Public Eqawings Website Routes */}
+            {/* Public Eqawings Website & Product Storefront Routes */}
             <Route path="/" element={<PublicSite />} />
             <Route path="/home" element={<PublicSite />} />
             <Route path="/about" element={<PublicSite initialSection="about" />} />
             <Route path="/services" element={<PublicSite initialSection="services" />} />
             <Route path="/contact" element={<PublicSite initialSection="connect" />} />
+            <Route path="/trading" element={<TradingStorePage />} />
 
-            {/* Admin Auth Routes (Invite-only; strictly NO public signup route) */}
+            {/* Hidden Admin Auth Routes */}
             <Route path="/admin/login" element={<AdminLoginPage />} />
             <Route path="/admin/reset-password" element={<ResetPasswordPage />} />
 
@@ -87,7 +89,6 @@ export const App: React.FC = () => {
               </Route>
             </Route>
 
-            {/* Fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </AppRouter>
