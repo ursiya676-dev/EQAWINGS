@@ -1,29 +1,40 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+const rawUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();
+const rawAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim();
+
+const hasValidUrl = Boolean(rawUrl && /^https?:\/\/.+/i.test(rawUrl));
 
 export const isSupabaseConfigured = Boolean(
-  supabaseUrl &&
-    supabaseAnonKey &&
-    !supabaseUrl.includes('your-project-ref') &&
-    !supabaseAnonKey.includes('your-public-anon-key')
+  hasValidUrl &&
+    rawAnonKey &&
+    !rawUrl!.includes('your-project-ref') &&
+    !rawAnonKey.includes('your-public-anon-key')
 );
 
-/**
- * Browser-safe Supabase client using ONLY the public anon key.
- * All data access is enforced server-side by PostgreSQL Row Level Security (RLS).
- * NEVER place SUPABASE_SERVICE_ROLE_KEY in frontend code or VITE_* variables.
- */
-export const supabase: SupabaseClient | null = isSupabaseConfigured
-  ? createClient(supabaseUrl!, supabaseAnonKey!, {
+let client: SupabaseClient | null = null;
+let initError: string | null = null;
+
+if (isSupabaseConfigured) {
+  try {
+    client = createClient(rawUrl!, rawAnonKey!, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,
       },
-    })
-  : null;
+    });
+  } catch (err) {
+    initError = err instanceof Error ? err.message : 'Failed to initialize Supabase client.';
+    client = null;
+  }
+} else if (rawUrl || rawAnonKey) {
+  initError =
+    'Invalid VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY in Netlify (URL must start with https://).';
+}
+
+export const supabase: SupabaseClient | null = client;
+export const supabaseConfigError: string | null = initError;
 
 export async function checkSupabaseConnection(): Promise<{
   connected: boolean;
@@ -32,7 +43,9 @@ export async function checkSupabaseConnection(): Promise<{
   if (!supabase) {
     return {
       connected: false,
-      message: 'Environment variables VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are not set yet.',
+      message:
+        supabaseConfigError ||
+        'Environment variables VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are not set yet.',
     };
   }
 
