@@ -1,0 +1,23 @@
+name: Unzip Project
+on:
+  push:
+    paths:
+      - '.github/workflows/unzip.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip and push project files
+        run: |
+          unzip -o "eqawings-complete-platform (1).zip"
+          rm -f "eqawings-complete-platform (1).zip"
+          git config user.name "Eqawings Setup"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Extract Eqawings complete platform"
+          git push
