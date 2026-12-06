@@ -12,13 +12,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip Trading Store and Payment Gateway update
+      - name: Unzip Education Hub, Dark/Light Mode and WhatsApp update
         run: |
-          unzip -o eqawings-v3-trading-store-payments*.zip
-          rm -f eqawings-v3-trading-store-payments*.zip public/_redirects
+          unzip -o eqawings-v6-education-themes-whatsapp*.zip
+          rm -f eqawings-v6-education-themes-whatsapp*.zip public/_redirects
           git config user.name "Eqawings Setup"
           git config user.email "actions@github.com"
           git add -A
-          git commit -m "Add Trading Storefront and Payment Gateway"
+          git commit -m "Add Education Hub, Light/Dark mode, WhatsApp popup and LMS"
           git push
           
