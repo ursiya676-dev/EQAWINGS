@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
+  GraduationCap,
   ExternalLink,
   FileEdit,
   FolderKanban,
@@ -36,6 +37,7 @@ const NAV_ITEMS: {
   { to: '/admin/projects', label: 'Projects & Tasks', icon: FolderKanban, roles: ['super_admin', 'manager', 'employee'] },
   { to: '/admin/finance', label: 'Finance', icon: Wallet, roles: ['super_admin', 'manager'] },
   { to: '/admin/team', label: 'Team & Roles', icon: UserCog, roles: ['super_admin'] },
+  { to: '/admin/classroom', label: 'Classroom & Doubts', icon: GraduationCap, roles: ['super_admin', 'manager'] },
   { to: '/admin/content', label: 'Website CMS', icon: FileEdit, roles: ['super_admin', 'manager'] },
   { to: '/admin/settings', label: 'Settings & Security', icon: Settings, roles: ['super_admin', 'manager'] },
 ];

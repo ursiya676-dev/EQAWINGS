@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, CreditCard, FileEdit, Globe, Layers, Loader2, Megaphone, Upload } from 'lucide-react';
-import { DEFAULT_SITE_CONTENT } from '../../data/services';
+import { DEFAULT_SITE_CONTENT, TRADING_COURSES } from '../../data/services';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 
@@ -30,6 +30,7 @@ export const ContentCmsPage: React.FC = () => {
   const [contactEmail, setContactEmail] = useState(DEFAULT_SITE_CONTENT.contactEmail);
   const [responseWindow, setResponseWindow] = useState(DEFAULT_SITE_CONTENT.responseWindow);
   const [footerNote, setFooterNote] = useState(DEFAULT_SITE_CONTENT.footerNote);
+  const [whatsappNumber, setWhatsappNumber] = useState('917870198232');
 
   const [bannerEnabled, setBannerEnabled] = useState(false);
   const [bannerText, setBannerText] = useState('');
@@ -39,6 +40,10 @@ export const ContentCmsPage: React.FC = () => {
   const [linkEqafinityPro, setLinkEqafinityPro] = useState('');
   const [linkScalping, setLinkScalping] = useState('');
   const [linkInvestero, setLinkInvestero] = useState('');
+  const [selectedAccessCourse, setSelectedAccessCourse] = useState('eqafinity');
+  const [accessMap, setAccessMap] = useState<
+    Record<string, { communityUrl: string; liveClassUrl: string; materialsUrl: string; welcomeNote: string }>
+  >({});
 
   const [services, setServices] = useState<DbService[]>([]);
 
@@ -63,6 +68,7 @@ export const ContentCmsPage: React.FC = () => {
         if (typeof c.contactEmail === 'string') setContactEmail(c.contactEmail);
         if (typeof c.responseWindow === 'string') setResponseWindow(c.responseWindow);
         if (typeof c.footerNote === 'string') setFooterNote(c.footerNote);
+        if (typeof c.whatsappNumber === 'string') setWhatsappNumber(c.whatsappNumber);
       } else if (row.section_key === 'announcement_banner') {
         setBannerEnabled(Boolean(c.enabled));
         if (typeof c.text === 'string') setBannerText(c.text);
@@ -74,6 +80,8 @@ export const ContentCmsPage: React.FC = () => {
         if (typeof links['eqafinity-pro'] === 'string') setLinkEqafinityPro(links['eqafinity-pro']);
         if (typeof links['scalping-masterpro'] === 'string') setLinkScalping(links['scalping-masterpro']);
         if (typeof links['investero'] === 'string') setLinkInvestero(links['investero']);
+      } else if (row.section_key === 'course_access_links') {
+        setAccessMap((c as Record<string, { communityUrl: string; liveClassUrl: string; materialsUrl: string; welcomeNote: string }>) || {});
       }
     });
 
@@ -90,7 +98,7 @@ export const ContentCmsPage: React.FC = () => {
     window.setTimeout(() => setSavedMsg(null), 3500);
   };
 
-  const upsertContentBlock = async (sectionKey: string, title: string, content: Record<string, unknown>) => {
+  const upsertContentBlock = async (sectionKey: string, title: string, content: Record<string, unknown>, isPublished = true) => {
     if (!supabase) return;
     setSaving(true);
     setError(null);
@@ -99,7 +107,7 @@ export const ContentCmsPage: React.FC = () => {
         section_key: sectionKey,
         title,
         content,
-        is_published: true,
+        is_published: isPublished,
         updated_by: user?.id,
       },
       { onConflict: 'section_key' }
@@ -168,7 +176,7 @@ export const ContentCmsPage: React.FC = () => {
               ['services', `Services (${services.length})`, Layers],
               ['banners', 'Announcement Banner', Megaphone],
               ['contact', 'Contact & Footer', FileEdit],
-              ['payments', 'Payment Gateway', CreditCard],
+              ['payments', 'Course Access Links', CreditCard],
             ] as const
           ).map(([key, label, Icon]) => (
             <button
@@ -382,6 +390,7 @@ export const ContentCmsPage: React.FC = () => {
               contactEmail,
               responseWindow,
               footerNote,
+              whatsappNumber,
             });
           }}
           className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 space-y-4 max-w-3xl"
@@ -413,6 +422,18 @@ export const ContentCmsPage: React.FC = () => {
           </div>
           <div>
             <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+              WhatsApp Number (with Country Code, e.g. 919876543210)
+            </label>
+            <input
+              type="tel"
+              value={whatsappNumber}
+              onChange={(e) => setWhatsappNumber(e.target.value)}
+              placeholder="917870198232"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
               Footer Description
             </label>
             <textarea
@@ -435,87 +456,132 @@ export const ContentCmsPage: React.FC = () => {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            upsertContentBlock('payment_settings', 'Payment Gateway Settings', {
-              razorpayKeyId: razorpayKeyId.trim(),
-              upiId: upiId.trim(),
-              upiMerchantName: 'Eqawings',
-              courseLinks: {
-                eqafinity: linkEqafinity.trim(),
-                'eqafinity-pro': linkEqafinityPro.trim(),
-                'scalping-masterpro': linkScalping.trim(),
-                investero: linkInvestero.trim(),
-              },
-            });
+            upsertContentBlock('course_access_links', 'Private Course Access Links', accessMap, false);
           }}
           className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 space-y-4 max-w-3xl"
         >
-          <h3 className="text-base font-bold">Trading Store Payment Gateway (Razorpay / Links / UPI)</h3>
-          <p className="text-xs text-slate-500">
-            Configure Razorpay Key ID (opens UPI/Card/NetBanking popup), direct Payment Links per course (Razorpay/Cashfree/Cosmofeed), or your UPI ID for instant payments.
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                Razorpay Key ID (Optional)
-              </label>
-              <input
-                type="text"
-                value={razorpayKeyId}
-                onChange={(e) => setRazorpayKeyId(e.target.value)}
-                placeholder="rzp_live_xxxxxxxxxxxx"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                Direct UPI ID (Optional)
-              </label>
-              <input
-                type="text"
-                value={upiId}
-                onChange={(e) => setUpiId(e.target.value)}
-                placeholder="yourname@okaxis"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm"
-              />
-            </div>
+          <div>
+            <h3 className="text-base font-bold">Automatic Post-Payment Course Access Links</h3>
+            <p className="text-xs text-slate-500 mt-1">
+              These links stay completely private and are unlocked automatically on <code>/access/&lt;token&gt;</code> ONLY after Razorpay payment signature verification succeeds.
+            </p>
           </div>
-          <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-3">
-            <p className="text-xs font-bold uppercase text-slate-500">Direct Payment Links Per Course (Optional — overrides Razorpay popup)</p>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+              Select Course
+            </label>
+            <select
+              value={selectedAccessCourse}
+              onChange={(e) => setSelectedAccessCourse(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold"
+            >
+              {TRADING_COURSES.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} ({c.priceLabel})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+              WhatsApp / Telegram Mentorship Group Link
+            </label>
             <input
               type="url"
-              value={linkEqafinity}
-              onChange={(e) => setLinkEqafinity(e.target.value)}
-              placeholder="EQAFINITY (₹12,999) Payment Link — https://rzp.io/l/..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm"
-            />
-            <input
-              type="url"
-              value={linkEqafinityPro}
-              onChange={(e) => setLinkEqafinityPro(e.target.value)}
-              placeholder="EQAFINITY PRO (₹18,999) Payment Link — https://rzp.io/l/..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm"
-            />
-            <input
-              type="url"
-              value={linkScalping}
-              onChange={(e) => setLinkScalping(e.target.value)}
-              placeholder="SCALPING MASTERPRO (₹5,999) Payment Link — https://rzp.io/l/..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm"
-            />
-            <input
-              type="url"
-              value={linkInvestero}
-              onChange={(e) => setLinkInvestero(e.target.value)}
-              placeholder="INVESTERO (₹5,999) Payment Link — https://rzp.io/l/..."
+              value={accessMap[selectedAccessCourse]?.communityUrl || ''}
+              onChange={(e) =>
+                setAccessMap((prev) => ({
+                  ...prev,
+                  [selectedAccessCourse]: {
+                    communityUrl: e.target.value,
+                    liveClassUrl: prev[selectedAccessCourse]?.liveClassUrl || '',
+                    materialsUrl: prev[selectedAccessCourse]?.materialsUrl || '',
+                    welcomeNote: prev[selectedAccessCourse]?.welcomeNote || '',
+                  },
+                }))
+              }
+              placeholder="https://chat.whatsapp.com/... or https://t.me/..."
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm"
             />
           </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+              Live Class Room Link (Zoom / Google Meet)
+            </label>
+            <input
+              type="url"
+              value={accessMap[selectedAccessCourse]?.liveClassUrl || ''}
+              onChange={(e) =>
+                setAccessMap((prev) => ({
+                  ...prev,
+                  [selectedAccessCourse]: {
+                    communityUrl: prev[selectedAccessCourse]?.communityUrl || '',
+                    liveClassUrl: e.target.value,
+                    materialsUrl: prev[selectedAccessCourse]?.materialsUrl || '',
+                    welcomeNote: prev[selectedAccessCourse]?.welcomeNote || '',
+                  },
+                }))
+              }
+              placeholder="https://meet.google.com/... or https://zoom.us/..."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+              Study Material / Practice Questions Link (Google Drive / Portal)
+            </label>
+            <input
+              type="url"
+              value={accessMap[selectedAccessCourse]?.materialsUrl || ''}
+              onChange={(e) =>
+                setAccessMap((prev) => ({
+                  ...prev,
+                  [selectedAccessCourse]: {
+                    communityUrl: prev[selectedAccessCourse]?.communityUrl || '',
+                    liveClassUrl: prev[selectedAccessCourse]?.liveClassUrl || '',
+                    materialsUrl: e.target.value,
+                    welcomeNote: prev[selectedAccessCourse]?.welcomeNote || '',
+                  },
+                }))
+              }
+              placeholder="https://drive.google.com/drive/folders/..."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+              Welcome Message
+            </label>
+            <textarea
+              rows={2}
+              value={accessMap[selectedAccessCourse]?.welcomeNote || ''}
+              onChange={(e) =>
+                setAccessMap((prev) => ({
+                  ...prev,
+                  [selectedAccessCourse]: {
+                    communityUrl: prev[selectedAccessCourse]?.communityUrl || '',
+                    liveClassUrl: prev[selectedAccessCourse]?.liveClassUrl || '',
+                    materialsUrl: prev[selectedAccessCourse]?.materialsUrl || '',
+                    welcomeNote: e.target.value,
+                  },
+                }))
+              }
+              placeholder="Welcome message shown on the student access portal..."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm"
+            />
+          </div>
+
           <button
             type="submit"
             disabled={saving}
             className="px-5 py-2.5 rounded-xl bg-navy-900 dark:bg-gold-400 text-white dark:text-navy-950 text-xs font-semibold"
           >
-            {saving ? 'Saving...' : 'Save Payment Gateway Settings'}
+            {saving ? 'Saving...' : 'Save Private Course Access Links'}
           </button>
         </form>
       )}

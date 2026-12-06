@@ -14,13 +14,18 @@ import {
   Mail,
   Megaphone,
   Menu,
+  MessageCircle,
+  Moon,
   Send,
+  Sun,
   Sparkles,
   TrendingUp,
   Users,
 } from 'lucide-react';
 import { BrandLogo } from '../../components/BrandLogo';
 import { ServiceModal } from '../../components/public/ServiceModal';
+import { WhatsAppWidget } from '../../components/public/WhatsAppWidget';
+import { useTheme } from '../../context/ThemeContext';
 import {
   DEFAULT_SITE_CONTENT,
   SERVICES as DEFAULT_SERVICES,
@@ -51,6 +56,8 @@ const ServiceIcon: React.FC<{ icon: ServiceItem['icon']; className?: string }> =
 
 export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
   const navigate = useNavigate();
+  const { theme, toggleTheme } = useTheme();
+  const [whatsappNumber, setWhatsappNumber] = useState('917870198232');
   const [services, setServices] = useState<ServiceItem[]>(DEFAULT_SERVICES);
   const [siteContent, setSiteContent] = useState(DEFAULT_SITE_CONTENT);
   const [filter, setFilter] = useState<'all' | ServiceCategory>('all');
@@ -134,6 +141,7 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
               if (typeof c.responseWindow === 'string' && c.responseWindow)
                 next.responseWindow = c.responseWindow;
               if (typeof c.footerNote === 'string' && c.footerNote) next.footerNote = c.footerNote;
+              if (typeof c.whatsappNumber === 'string' && c.whatsappNumber.trim()) setWhatsappNumber(c.whatsappNumber.trim());
             } else if (row.section_key === 'announcement_banner') {
               next.announcementBanner =
                 c.enabled && typeof c.text === 'string' ? c.text : '';
@@ -247,6 +255,10 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
       navigate('/trading');
       return;
     }
+    if (serviceId === 'education') {
+      navigate('/education');
+      return;
+    }
     setActiveServiceId(serviceId);
   };
 
@@ -254,7 +266,8 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
     filter === 'all' ? services : services.filter((s) => s.category === filter);
 
   return (
-    <div className="min-h-screen bg-ivory text-navy-900">
+    <div className={theme === 'dark' ? 'dark' : ''}>
+    <div className="min-h-screen bg-ivory dark:bg-slate-950 text-navy-900 dark:text-slate-100 transition-colors">
       {/* Optional Live CMS Animated Announcement Banner (Red, Left-to-Right) */}
       {siteContent.announcementBanner && (
         <div className="relative overflow-hidden bg-red-600 text-white py-2.5 border-b border-red-700/80">
@@ -305,7 +318,16 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
               </a>
             </nav>
 
-            <div className="hidden md:flex items-center gap-3">
+            <div className="hidden md:flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label="Switch Light or Dark Mode"
+                title={theme === 'dark' ? 'Switch to White Mode' : 'Switch to Dark Mode'}
+                className="p-2 rounded-lg bg-white/10 hover:bg-white/15 text-slate-200 transition-colors"
+              >
+                {theme === 'dark' ? <Sun className="w-4 h-4 text-gold-400" /> : <Moon className="w-4 h-4 text-gold-300" />}
+              </button>
               <a
                 href="#connect"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-gold-400 text-navy-950 hover:bg-gold-300 transition-colors shadow-sm"
@@ -316,6 +338,14 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
             </div>
 
             <div className="flex md:hidden items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label="Switch Light or Dark Mode"
+                className="p-2 rounded-lg text-slate-200 hover:bg-white/10 transition-colors"
+              >
+                {theme === 'dark' ? <Sun className="w-4 h-4 text-gold-400" /> : <Moon className="w-4 h-4 text-gold-300" />}
+              </button>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((v) => !v)}
@@ -432,22 +462,22 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
       </section>
 
       {/* About Section */}
-      <section id="about" className="py-16 sm:py-24 bg-ivory">
+      <section id="about" className="py-14 sm:py-20 bg-ivory dark:bg-slate-950">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <div className="lg:col-span-5">
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 mb-3">
                 About Eqawings
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-navy-900 leading-tight">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-navy-900 dark:text-white leading-tight">
                 Built for people and brands ready to rise across multiple domains.
               </h2>
-              <p className="mt-5 text-slate-600 leading-relaxed">
+              <p className="mt-5 text-slate-600 dark:text-slate-300 leading-relaxed">
                 <strong>Eqawings</strong> brings four high-impact verticals together under one roof.
                 Instead of treating finance, digital marketing, learning, and reading as separate
                 worlds, we connect them into a cohesive ecosystem designed for real-world progress.
               </p>
-              <p className="mt-4 text-slate-600 leading-relaxed">
+              <p className="mt-4 text-slate-600 dark:text-slate-300 leading-relaxed">
                 Whether you want to build disciplined trading and financial literacy, scale your
                 business through social media, sharpen your skills with structured education, or
                 explore curated books, our dedicated teams guide you every step of the way.
@@ -501,13 +531,13 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
               ].map((card) => (
                 <div
                   key={card.title}
-                  className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-sm"
+                  className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm"
                 >
                   <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-navy-900 text-gold-400 mb-4">
                     {card.icon}
                   </span>
-                  <h3 className="text-base font-bold text-navy-900">{card.title}</h3>
-                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">{card.desc}</p>
+                  <h3 className="text-base font-bold text-navy-900 dark:text-white">{card.title}</h3>
+                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{card.desc}</p>
                 </div>
               ))}
             </div>
@@ -516,14 +546,14 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
       </section>
 
       {/* OUR SERVICES / WHAT WE PROVIDE */}
-      <section id="services" className="py-16 sm:py-24 bg-white border-y border-slate-200/80">
+      <section id="services" className="py-14 sm:py-20 bg-white dark:bg-slate-900/60 border-y border-slate-200/80 dark:border-slate-800">
         <div id="provide" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 mb-2.5">
                 Our Services &bull; What We Provide
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-navy-900">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-navy-900 dark:text-white">
                 Explore Eqawings Divisions
               </h2>
               <p className="mt-3 text-slate-600">
@@ -572,7 +602,7 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
                   }
                 }}
                 aria-label={`Open ${service.title} details and connect form`}
-                className="service-card group cursor-pointer bg-ivory rounded-2xl border border-slate-200 overflow-hidden flex flex-col focus:outline-none focus:ring-2 focus:ring-gold-400"
+                className="service-card group cursor-pointer bg-ivory dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col focus:outline-none focus:ring-2 focus:ring-gold-400"
               >
                 <div className="relative aspect-[16/10] bg-navy-900 overflow-hidden">
                   <img
@@ -587,10 +617,10 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
                   </span>
                 </div>
                 <div className="p-6 flex flex-col flex-1">
-                  <h3 className="font-display text-xl sm:text-2xl font-bold text-navy-900 group-hover:text-gold-600 transition-colors">
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-navy-900 dark:text-white group-hover:text-gold-600 transition-colors">
                     {service.title}
                   </h3>
-                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">{service.summary}</p>
+                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{service.summary}</p>
                   <ul className="mt-4 space-y-1.5 flex-1">
                     {service.offerings.slice(0, 3).map((item) => (
                       <li key={item} className="flex items-start gap-2 text-xs sm:text-sm text-slate-600">
@@ -644,18 +674,18 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
         </div>
       </section>
 
-      {/* Direct Connect Section */}
-      <section id="connect" className="py-16 sm:py-24 bg-ivory">
+      {/* Compact Connect / Enquiry Section */}
+      <section id="connect" className="py-10 sm:py-14 bg-ivory dark:bg-slate-950">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5">
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 mb-3">
                 Connect With Us
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-navy-900 leading-tight">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-navy-900 dark:text-white leading-tight">
                 Ready to start with Eqawings?
               </h2>
-              <p className="mt-4 text-slate-600 leading-relaxed">
+              <p className="mt-4 text-slate-600 dark:text-slate-300 leading-relaxed">
                 Whether you&apos;re interested in one division or looking to partner across multiple
                 wings, leave your contact details and we&apos;ll get in touch with you directly.
               </p>
@@ -691,7 +721,7 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
             </div>
 
             <div className="lg:col-span-7">
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
                 {!genSubmitted ? (
                   <div>
                     <h3 className="text-xl font-bold text-navy-900">Send an Inquiry</h3>
@@ -913,14 +943,17 @@ export const PublicSite: React.FC<PublicSiteProps> = ({ initialSection }) => {
         onSubmitInquiry={addInquiry}
       />
 
+      <WhatsAppWidget whatsappNumber={whatsappNumber} />
+
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 pointer-events-none">
+        <div className="fixed bottom-20 right-5 z-50 pointer-events-none">
           <div className="animate-modal pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-navy-900 text-white text-sm font-medium shadow-xl border border-gold-400/30">
             <span className="w-2 h-2 rounded-full bg-gold-400 shrink-0" />
             <span>{toast}</span>
           </div>
         </div>
       )}
+    </div>
     </div>
   );
 };

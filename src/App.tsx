@@ -4,6 +4,9 @@ import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { PublicSite } from './pages/public/PublicSite';
 import { TradingStorePage } from './pages/public/TradingStorePage';
+import { EducationHubPage } from './pages/public/EducationHubPage';
+import { CheckoutPage } from './pages/public/CheckoutPage';
+import { CourseAccessPage } from './pages/public/CourseAccessPage';
 import { AdminRouteGuard } from './components/admin/AdminRouteGuard';
 import { RoleGuard } from './components/admin/RoleGuard';
 import { AdminLayout } from './components/admin/AdminLayout';
@@ -16,6 +19,7 @@ import { ProjectsPage } from './pages/admin/ProjectsPage';
 import { FinancePage } from './pages/admin/FinancePage';
 import { TeamPage } from './pages/admin/TeamPage';
 import { ContentCmsPage } from './pages/admin/ContentCmsPage';
+import { ClassroomAdminPage } from './pages/admin/ClassroomAdminPage';
 import { SettingsPage } from './pages/admin/SettingsPage';
 
 const useHashFallback =
@@ -34,13 +38,16 @@ export const App: React.FC = () => {
       <AuthProvider>
         <AppRouter>
           <Routes>
-            {/* Public Eqawings Website & Product Storefront Routes */}
+            {/* Public Website, Storefront, Education Hub, Checkout & Verified Access Routes */}
             <Route path="/" element={<PublicSite />} />
             <Route path="/home" element={<PublicSite />} />
             <Route path="/about" element={<PublicSite initialSection="about" />} />
             <Route path="/services" element={<PublicSite initialSection="services" />} />
             <Route path="/contact" element={<PublicSite initialSection="connect" />} />
             <Route path="/trading" element={<TradingStorePage />} />
+            <Route path="/education" element={<EducationHubPage />} />
+            <Route path="/checkout/:courseId" element={<CheckoutPage />} />
+            <Route path="/access/:accessToken" element={<CourseAccessPage />} />
 
             {/* Hidden Admin Auth Routes */}
             <Route path="/admin/login" element={<AdminLoginPage />} />
@@ -67,6 +74,14 @@ export const App: React.FC = () => {
                   element={
                     <RoleGuard allowedRoles={['super_admin']}>
                       <TeamPage />
+                    </RoleGuard>
+                  }
+                />
+                <Route
+                  path="classroom"
+                  element={
+                    <RoleGuard allowedRoles={['super_admin', 'manager']}>
+                      <ClassroomAdminPage />
                     </RoleGuard>
                   }
                 />
